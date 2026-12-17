@@ -665,7 +665,7 @@ export default function AdminDashboardPage() {
             <h2 className="text-[15px] font-bold text-[#1E4738] tracking-tight">Aksi Cepat</h2>
           </div>
 
-          <div className="bg-white rounded-[24px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(30,71,56,0.04)] grid grid-cols-3 gap-y-4 gap-x-2">
+          <div className="bg-white rounded-[24px] p-4 sm:p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] border border-[#D1D5DB] grid grid-cols-3 gap-y-4 gap-x-2">
             {[
               { icon: Calendar, label: "Agenda", path: "/admin/agenda" },
               { icon: FileCheck, label: "Perizinan", path: "/admin/izin", badge: pendingLeavesCount },
