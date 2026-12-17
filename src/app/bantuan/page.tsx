@@ -546,7 +546,7 @@ function BantuanContent() {
           {hasActiveFilters && (
             <div className="flex flex-wrap items-center gap-1.5 px-0.5">
               {searchQuery && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-200">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700">
                   <span>&ldquo;{searchQuery}&rdquo;</span>
                   <button type="button" onClick={() => setSearchQuery("")} className="hover:text-black cursor-pointer">
                     <X className="w-3 h-3" />
@@ -554,7 +554,7 @@ function BantuanContent() {
                 </span>
               )}
               {selectedScopes.map((scope) => (
-                <span key={scope} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span key={scope} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800">
                   <span>{scope === "company" ? "Perusahaan" : scope === "user" ? "Pengguna" : "Platform"}</span>
                   <button type="button" onClick={() => toggleScope(scope)} className="hover:text-emerald-950 cursor-pointer">
                     <X className="w-3 h-3" />
@@ -562,7 +562,7 @@ function BantuanContent() {
                 </span>
               ))}
               {selectedContentTypes.map((ct) => (
-                <span key={ct} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-800 border border-blue-200">
+                <span key={ct} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-800">
                   <span>{getContentTypeLabel(ct)}</span>
                   <button type="button" onClick={() => toggleContentType(ct)} className="hover:text-blue-950 cursor-pointer">
                     <X className="w-3 h-3" />
@@ -570,7 +570,7 @@ function BantuanContent() {
                 </span>
               ))}
               {selectedCategories.map((cat) => (
-                <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-purple-50 text-purple-800 border border-purple-200">
+                <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-purple-50 text-purple-800">
                   <span>{cat}</span>
                   <button type="button" onClick={() => toggleCategory(cat)} className="hover:text-purple-950 cursor-pointer">
                     <X className="w-3 h-3" />
@@ -578,7 +578,7 @@ function BantuanContent() {
                 </span>
               ))}
               {selectedMedia.map((m) => (
-                <span key={m} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                <span key={m} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800">
                   <span>{m === "video" ? "Ada Video" : "Ada Dokumen"}</span>
                   <button type="button" onClick={() => toggleMedia(m)} className="hover:text-amber-950 cursor-pointer">
                     <X className="w-3 h-3" />
@@ -660,7 +660,7 @@ function BantuanContent() {
                         <div className="flex items-center flex-wrap gap-1.5 mt-2">
                           {/* Badge Jenis Konten */}
                           {item.content_type && (
-                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${typeBadge.className}`}>
+                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${typeBadge.className}`}>
                               {typeBadge.label}
                             </span>
                           )}
@@ -672,21 +672,21 @@ function BantuanContent() {
 
                           {/* Badge Scope (Pasca-Login) */}
                           {!isLoginContext && (
-                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${scopeBadge.className}`}>
+                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${scopeBadge.className}`}>
                               {scopeBadge.label}
                             </span>
                           )}
 
                           {/* Nama Perusahaan jika spesifik tenant */}
                           {item.company_name && (
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                               {item.company_name}
                             </span>
                           )}
 
                           {/* Indikator Video Tutorial */}
                           {hasVideo && (
-                            <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full flex items-center gap-1">
                               <PlayCircle className="w-3 h-3 text-rose-600" />
                               <span>Video</span>
                             </span>
@@ -694,7 +694,7 @@ function BantuanContent() {
 
                           {/* Indikator Dokumen SOP */}
                           {hasDoc && (
-                            <span className="text-[10px] font-bold text-[#1E4738] bg-[#E8F3EB] px-2 py-0.5 rounded-full border border-[#356E3B]/20 flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-[#1E4738] bg-[#E8F3EB] px-2 py-0.5 rounded-full flex items-center gap-1">
                               <FileCheck className="w-3 h-3" />
                               <span>Dokumen</span>
                             </span>

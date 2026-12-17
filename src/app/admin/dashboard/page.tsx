@@ -20,7 +20,8 @@ import {
   AlertCircle,
   RefreshCw,
   Loader2,
-  HelpCircle
+  HelpCircle,
+  LayoutGrid
 } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { ViewAllButton } from "@/components/ViewAllButton";
@@ -657,32 +658,39 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="bg-white rounded-[24px] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] border border-[#D1D5DB] grid grid-cols-3 gap-y-4 gap-x-2 mt-1">
-          {[
-            { icon: Calendar, label: "Agenda", path: "/admin/agenda" },
-            { icon: FileCheck, label: "Perizinan", path: "/admin/izin", badge: pendingLeavesCount },
-            { icon: Users2, label: "Karyawan", path: "/admin/karyawan", badge: karyawanBadgeCount },
-            { icon: FileText, label: "Laporan", path: "/admin/laporan-kehadiran" },
-            { icon: Megaphone, label: "Berita", path: "/admin/berita" },
-            { icon: HelpCircle, label: "Pusat Bantuan", path: "/admin/faq" },
-          ].map((item, i) => (
-            <button 
-              key={i} 
-              onClick={() => router.push(item.path)}
-              className="flex flex-col items-center gap-2 text-center active:scale-95 transition-transform group cursor-pointer"
-            >
-              <div className="relative w-[48px] h-[48px] bg-[#f4f9f6] border border-[#D1D5DB] rounded-[16px] flex items-center justify-center group-hover:bg-[#e6f0ea] transition-colors">
-                <item.icon className="w-[20px] h-[20px] text-[#356E3B]" strokeWidth={1.5} />
-                {typeof item.badge === "number" && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 bg-[#EF4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-[0_2px_5px_rgba(239,68,68,0.35)] leading-none z-10 animate-in fade-in zoom-in-75 duration-200">
-                    {item.badge > 99 ? "99+" : item.badge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[10px] font-bold text-[#1E4738] leading-[1.2]">{item.label}</span>
-            </button>
-          ))}
+        {/* Aksi Cepat */}
+        <div className="flex flex-col gap-3 mt-1">
+          <div className="flex items-center gap-2 px-1">
+            <LayoutGrid className="w-4 h-4 text-[#356E3B]" />
+            <h2 className="text-[15px] font-bold text-[#1E4738] tracking-tight">Aksi Cepat</h2>
+          </div>
+
+          <div className="bg-white rounded-[24px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(30,71,56,0.04)] grid grid-cols-3 gap-y-4 gap-x-2">
+            {[
+              { icon: Calendar, label: "Agenda", path: "/admin/agenda" },
+              { icon: FileCheck, label: "Perizinan", path: "/admin/izin", badge: pendingLeavesCount },
+              { icon: Users2, label: "Karyawan", path: "/admin/karyawan", badge: karyawanBadgeCount },
+              { icon: FileText, label: "Laporan", path: "/admin/laporan-kehadiran" },
+              { icon: Megaphone, label: "Berita", path: "/admin/berita" },
+              { icon: HelpCircle, label: "Pusat Bantuan", path: "/admin/faq" },
+            ].map((item, i) => (
+              <button 
+                key={i} 
+                onClick={() => router.push(item.path)}
+                className="flex flex-col items-center gap-2 py-1 rounded-[16px] text-center active:scale-95 transition-transform group cursor-pointer"
+              >
+                <div className="relative w-[50px] h-[50px] bg-[#EEF5F0] rounded-[16px] flex items-center justify-center group-hover:bg-[#E1EFE6] transition-colors">
+                  <item.icon className="w-[21px] h-[21px] text-[#356E3B]" strokeWidth={1.75} />
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 bg-[#EF4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-[0_2px_5px_rgba(239,68,68,0.35)] leading-none z-10 animate-in fade-in zoom-in-75 duration-200">
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] font-semibold text-[#1E4738] leading-[1.25]">{item.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Aktivitas Terbaru */}
@@ -792,7 +800,7 @@ export default function AdminDashboardPage() {
                       <p className="text-[#7d998c] text-[12px] leading-[1.35] pr-2 line-clamp-2">{desc}</p>
                       {membershipInfo?.approverName && (
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[10px] font-semibold bg-[#eef5f0] text-[#356E3B] px-2 py-0.5 rounded-full border border-[#356E3B]/15 inline-flex items-center gap-1">
+                          <span className="text-[10px] font-semibold bg-[#eef5f0] text-[#356E3B] px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                             <Check className="w-2.5 h-2.5 text-[#356E3B]" strokeWidth={2.5} />
                             Disetujui oleh: {membershipInfo.approverName}
                           </span>

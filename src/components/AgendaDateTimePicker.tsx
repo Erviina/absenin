@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Clock, ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { CustomTimePicker } from "./CustomTimePicker";
 
 export interface AgendaDateTimePickerProps {
   value: Date;
@@ -17,113 +18,6 @@ const MONTH_NAMES = [
 ];
 
 const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-interface ScrollTimeInputProps {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (val: number) => void;
-}
-
-function ScrollTimeInput({ label, value, min, max, onChange }: ScrollTimeInputProps) {
-  const boxRef = React.useRef<HTMLDivElement>(null);
-  const valueRef = React.useRef(value);
-  valueRef.current = value;
-
-  const touchStartY = React.useRef<number | null>(null);
-  const touchStartVal = React.useRef<number>(0);
-
-  // Native non-passive wheel event listener to prevent page scrolling on desktop
-  React.useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-
-    let accumulatedDelta = 0;
-    const onWheelNative = (e: WheelEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      accumulatedDelta += e.deltaY;
-      if (Math.abs(accumulatedDelta) >= 20) {
-        const step = accumulatedDelta > 0 ? 1 : -1;
-        accumulatedDelta = 0;
-        const currentVal = valueRef.current;
-        const nextVal = Math.max(min, Math.min(max, currentVal + step));
-        onChange(nextVal);
-      }
-    };
-
-    el.addEventListener("wheel", onWheelNative, { passive: false });
-    return () => el.removeEventListener("wheel", onWheelNative);
-  }, [min, max, onChange]);
-
-  // Touch handlers for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0].clientY;
-    touchStartVal.current = valueRef.current;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStartY.current === null) return;
-    const currentY = e.touches[0].clientY;
-    const diff = touchStartY.current - currentY;
-    const step = Math.round(diff / 16);
-    const nextVal = Math.max(min, Math.min(max, touchStartVal.current + step));
-    if (nextVal !== valueRef.current) {
-      onChange(nextVal);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    touchStartY.current = null;
-  };
-
-  return (
-    <div
-      ref={boxRef}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      className="flex-1 flex items-center justify-between bg-white border border-[#D1D5DB] hover:border-[#356E3B] focus-within:border-[#356E3B] focus-within:ring-1 focus-within:ring-[#356E3B] rounded-[12px] px-3 py-2 shadow-2xs transition-colors cursor-ns-resize touch-none select-none group"
-      title={`Gulir mouse atau geser ke atas/bawah untuk mengubah ${label}`}
-    >
-      <div className="flex items-center gap-1.5 flex-1 min-w-0">
-        <span className="text-[11px] font-semibold text-gray-400 select-none">
-          {label}:
-        </span>
-        <span className="text-[15px] font-bold text-gray-900 font-mono select-none tracking-wide">
-          {String(value).padStart(2, "0")}
-        </span>
-      </div>
-
-      {/* Subtle chevron indicators on right */}
-      <div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-[#356E3B] transition-colors -mr-0.5">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onChange(Math.min(max, value + 1));
-          }}
-          className="w-4 h-2.5 flex items-center justify-center hover:text-[#356E3B] cursor-pointer active:scale-90"
-          aria-label={`Tambah ${label}`}
-        >
-          <ChevronUp className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onChange(Math.max(min, value - 1));
-          }}
-          className="w-4 h-2.5 flex items-center justify-center hover:text-[#356E3B] cursor-pointer active:scale-90"
-          aria-label={`Kurang ${label}`}
-        >
-          <ChevronDown className="w-3.5 h-3.5" />
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export function AgendaDateTimePicker({
   value,
@@ -219,15 +113,15 @@ export function AgendaDateTimePicker({
     );
     onChange(updated);
   };
-  const handleHourChange = (newHour: number) => {
-    const updated = new Date(value);
-    updated.setHours(newHour);
-    onChange(updated);
-  };
+  const formattedTime = `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
 
-  const handleMinuteChange = (newMinute: number) => {
+  const handleTimeChange = (newTime: string) => {
+    const [hStr, mStr] = newTime.split(":");
+    const newHour = Number(hStr);
+    const newMinute = Number(mStr);
+    if (isNaN(newHour) || isNaN(newMinute)) return;
     const updated = new Date(value);
-    updated.setMinutes(newMinute);
+    updated.setHours(newHour, newMinute, 0, 0);
     onChange(updated);
   };
 
@@ -342,28 +236,13 @@ export function AgendaDateTimePicker({
             </span>
           </div>
 
-          {/* Dua Field Horizontal Jam & Menit dengan Scroll Langsung */}
-          <div className="flex items-center gap-2">
-            {/* Field Jam */}
-            <ScrollTimeInput
-              label="Jam"
-              value={value.getHours()}
-              min={0}
-              max={23}
-              onChange={handleHourChange}
-            />
-
-            <span className="text-[18px] font-bold text-gray-400 font-mono select-none">:</span>
-
-            {/* Field Menit */}
-            <ScrollTimeInput
-              label="Menit"
-              value={value.getMinutes()}
-              min={0}
-              max={59}
-              onChange={handleMinuteChange}
-            />
-          </div>
+          {/* Pemilih Waktu seragam dengan CustomTimePicker (seperti di Tugas) */}
+          <CustomTimePicker
+            value={formattedTime}
+            onChange={handleTimeChange}
+            placeholder="Pilih Waktu"
+            className="w-full"
+          />
         </div>
       )}
     </div>

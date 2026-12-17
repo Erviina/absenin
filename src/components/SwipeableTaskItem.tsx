@@ -154,22 +154,22 @@ export function SwipeableTaskItem({ task, onToggle, onEdit, onDelete, onClick }:
               {task.title}
             </span>
             {status === "overdue" && (
-              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5]/60">
+              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626]">
                 Terlambat
               </span>
             )}
             {status === "today" && (
-              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]/70">
+              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706]">
                 Hari ini
               </span>
             )}
             {status === "upcoming" && (
-              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]/70">
+              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB]">
                 Mendatang
               </span>
             )}
             {status === "completed" && (
-              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EB] text-[#356E3B] border border-[#C1DFCD]/70">
+              <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EB] text-[#356E3B]">
                 Selesai
               </span>
             )}

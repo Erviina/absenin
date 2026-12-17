@@ -75,42 +75,42 @@ export const DISPLAY_CONTEXT_OPTIONS: { value: DisplayContext; label: string }[]
   { value: "both", label: "Keduanya (Login & Help Center)" },
 ];
 
-// Helper Badge UI untuk Visual Konsisten
+// Helper Badge UI untuk Visual Konsisten (tanpa border)
 export function getContentScopeBadge(scope?: ContentScope) {
   switch (scope) {
     case "platform":
-      return { label: "Platform", className: "bg-purple-50 text-purple-700 border-purple-200" };
+      return { label: "Platform", className: "bg-purple-50 text-purple-700" };
     case "user":
-      return { label: "Pengguna", className: "bg-sky-50 text-sky-700 border-sky-200" };
+      return { label: "Pengguna", className: "bg-sky-50 text-sky-700" };
     case "company":
     default:
-      return { label: "Perusahaan", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return { label: "Perusahaan", className: "bg-emerald-50 text-emerald-700" };
   }
 }
 
 export function getContentTypeBadge(type?: ContentType) {
   switch (type) {
     case "sop_guide":
-      return { label: "SOP & Panduan", className: "bg-blue-50 text-blue-700 border-blue-200" };
+      return { label: "SOP & Panduan", className: "bg-blue-50 text-blue-700" };
     case "troubleshooting":
-      return { label: "Troubleshooting", className: "bg-amber-50 text-amber-700 border-amber-200" };
+      return { label: "Troubleshooting", className: "bg-amber-50 text-amber-700" };
     case "tips_best_practice":
-      return { label: "Tips & Praktik", className: "bg-teal-50 text-teal-700 border-teal-200" };
+      return { label: "Tips & Praktik", className: "bg-teal-50 text-teal-700" };
     case "faq":
     default:
-      return { label: "FAQ", className: "bg-gray-100 text-gray-700 border-gray-200" };
+      return { label: "FAQ", className: "bg-gray-100 text-gray-700" };
   }
 }
 
 export function getDisplayContextBadge(dc?: DisplayContext) {
   switch (dc) {
     case "login":
-      return { label: "Hanya Login", className: "bg-orange-50 text-orange-700 border-orange-200" };
+      return { label: "Hanya Login", className: "bg-orange-50 text-orange-700" };
     case "both":
-      return { label: "Login & Help", className: "bg-indigo-50 text-indigo-700 border-indigo-200" };
+      return { label: "Login & Help", className: "bg-indigo-50 text-indigo-700" };
     case "help_center":
     default:
-      return { label: "Help Center", className: "bg-gray-50 text-gray-600 border-gray-200" };
+      return { label: "Help Center", className: "bg-gray-100 text-gray-600" };
   }
 }
 

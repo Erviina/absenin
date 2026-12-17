@@ -159,7 +159,6 @@ export async function importSopAkunDanAkses() {
     SELECT id, question, scope, is_published, deleted_at 
     FROM faqs 
     WHERE (question = ${targetPayload.question} OR sop_title = ${targetPayload.sop_title})
-      AND scope = 'global'
     LIMIT 1;
   `);
 
@@ -177,6 +176,8 @@ export async function importSopAkunDanAkses() {
         answer: targetPayload.answer,
         category: targetPayload.category,
         scope: targetPayload.scope,
+        company_id: null,
+        author_id: null,
         content_scope: targetPayload.content_scope,
         target_roles: targetPayload.target_roles,
         content_type: targetPayload.content_type,

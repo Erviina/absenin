@@ -89,7 +89,7 @@ export function GrowthChart({ data, isLoading = false }: GrowthChartProps) {
           <h3 className="text-[15px] sm:text-[16px] font-bold text-[#111827] whitespace-nowrap">
             Tren Pertumbuhan
           </h3>
-          <span className="text-[11px] font-bold text-[#1E3F2B] bg-[#EEF5F0] border border-[#DCE9DF] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          <span className="text-[11px] font-bold text-[#1E3F2B] bg-[#EEF5F0] px-2.5 py-0.5 rounded-full whitespace-nowrap">
             {totalValue} Total
           </span>
         </div>

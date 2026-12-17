@@ -717,28 +717,28 @@ export default function AdminCompanyFaqPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {/* Kategori Badge */}
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF5F0] text-[#1E4738] border border-[#1E4738]/10">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF5F0] text-[#1E4738]">
                           {faq.category}
                         </span>
 
                         {/* Jenis Konten Badge */}
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${typeBadge.className}`}>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${typeBadge.className}`}>
                           {typeBadge.label}
                         </span>
 
                         {/* Display Context Badge jika login atau both */}
                         {faq.display_context && faq.display_context !== "help_center" && (
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${dcBadge.className}`}>
+                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${dcBadge.className}`}>
                             {dcBadge.label}
                           </span>
                         )}
 
                         {/* Status Terbit/Draft */}
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
                             faq.is_published
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
                           }`}
                         >
                           {faq.is_published ? (
@@ -756,14 +756,14 @@ export default function AdminCompanyFaqPage() {
 
                         {/* Needs Review Badge */}
                         {faq.needs_review && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 inline-flex items-center gap-1 animate-pulse">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-flex items-center gap-1 animate-pulse">
                             <AlertTriangle className="w-2.5 h-2.5" />
                             <span>Perlu Ditinjau</span>
                           </span>
                         )}
 
                         {faq.sop_url && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center gap-1">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 inline-flex items-center gap-1">
                             <FileCheck className="w-2.5 h-2.5" />
                             <span>SOP</span>
                           </span>

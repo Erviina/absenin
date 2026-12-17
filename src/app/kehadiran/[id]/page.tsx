@@ -210,7 +210,7 @@ export default function DetailKehadiranPage({ params }: { params: Promise<{ id: 
                 </span>
                 {data.is_pulang_cepat && (
                   <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                    <span className="text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200/60 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full">
                       Pulang Cepat
                     </span>
                   </div>
@@ -241,11 +241,11 @@ export default function DetailKehadiranPage({ params }: { params: Promise<{ id: 
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 {data.is_terlambat ? (
-                  <span className="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10.5px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">
                     Terlambat
                   </span>
                 ) : (
-                  <span className="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10.5px] font-bold text-[#2D5A3F] bg-[#E8F3EB] px-2.5 py-0.5 rounded-full">
                     Disiplin
                   </span>
                 )}
@@ -269,11 +269,11 @@ export default function DetailKehadiranPage({ params }: { params: Promise<{ id: 
 
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {data.is_pulang_cepat ? (
-                    <span className="text-[10.5px] font-bold text-orange-700 bg-orange-50 border border-orange-200/60 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[10.5px] font-bold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full">
                       Pulang Cepat
                     </span>
                   ) : (
-                    <span className="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[10.5px] font-bold text-[#2D5A3F] bg-[#E8F3EB] px-2.5 py-0.5 rounded-full">
                       Disiplin
                     </span>
                   )}

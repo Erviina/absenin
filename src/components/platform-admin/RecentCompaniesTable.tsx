@@ -100,7 +100,7 @@ export function RecentCompaniesTable({ companies }: RecentCompaniesTableProps) {
                   </td>
 
                   <td className="py-3 text-center">
-                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border border-emerald-100">
+                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full text-[11.5px] font-bold">
                       <span>{c.attendance_count}</span>
                     </span>
                   </td>

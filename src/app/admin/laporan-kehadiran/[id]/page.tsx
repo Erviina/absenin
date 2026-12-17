@@ -293,12 +293,12 @@ export default function LaporanDetailUser({ params }: { params: Promise<{ id: st
                     return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-[#1E4738] text-white">Owner</span>;
                   }
                   if (r === "admin") {
-                    return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-[#eef5f0] text-[#356E3B] border border-[#dce9df]">Admin</span>;
+                    return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-[#eef5f0] text-[#356E3B]">Admin</span>;
                   }
                   if (r === "manager") {
-                    return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-[#eef5f0] text-[#1E4738] border border-[#dce9df]">Manajemen</span>;
+                    return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-[#eef5f0] text-[#1E4738]">Manajemen</span>;
                   }
-                  return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-gray-100 text-gray-600 border border-gray-200">Karyawan</span>;
+                  return <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit bg-gray-100 text-gray-600">Karyawan</span>;
                 })()}
               </div>
             </div>
@@ -418,8 +418,8 @@ export default function LaporanDetailUser({ params }: { params: Promise<{ id: st
                             <div className="flex items-center gap-2">
                               <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 item.is_terlambat
-                                  ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                                  : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-[#E8F3EB] text-[#2D5A3F]"
                               }`}>
                                 {item.is_terlambat ? "Terlambat" : "Disiplin"}
                               </span>
@@ -535,8 +535,8 @@ export default function LaporanDetailUser({ params }: { params: Promise<{ id: st
                               <div className="flex items-center gap-2">
                                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                   item.is_pulang_cepat
-                                    ? "bg-orange-50 text-orange-700 border border-orange-200/60"
-                                    : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                    ? "bg-orange-50 text-orange-700"
+                                    : "bg-[#E8F3EB] text-[#2D5A3F]"
                                 }`}>
                                   {item.is_pulang_cepat ? "Pulang Cepat" : "Disiplin"}
                                 </span>

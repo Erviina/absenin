@@ -827,8 +827,8 @@ export default function DetailKaryawanMonitoringPage() {
                               <div className="flex items-center gap-2">
                                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                   att.is_terlambat
-                                    ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                                    : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                    ? "bg-amber-50 text-amber-700"
+                                    : "bg-[#E8F3EB] text-[#2D5A3F]"
                                 }`}>
                                   {att.is_terlambat ? "Terlambat" : "Disiplin"}
                                 </span>
@@ -944,8 +944,8 @@ export default function DetailKaryawanMonitoringPage() {
                                 <div className="flex items-center gap-2">
                                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                     att.is_pulang_cepat
-                                      ? "bg-orange-50 text-orange-700 border border-orange-200/60"
-                                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                      ? "bg-orange-50 text-orange-700"
+                                      : "bg-[#E8F3EB] text-[#2D5A3F]"
                                   }`}>
                                     {att.is_pulang_cepat ? "Pulang Cepat" : "Disiplin"}
                                   </span>
@@ -1132,15 +1132,15 @@ export default function DetailKaryawanMonitoringPage() {
                   const taskDeadlineDate = getTaskDateInJakarta(task);
                   const isDueToday = taskDeadlineDate === todayJakarta;
 
-                  let statusBadge = { text: "Berlangsung", cls: "bg-amber-50 text-amber-700 border-amber-200/60" };
+                  let statusBadge = { text: "Berlangsung", cls: "bg-amber-50 text-amber-700" };
                   if (task.completed || task.status === "completed") {
-                    statusBadge = { text: "Selesai", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/60" };
+                    statusBadge = { text: "Selesai", cls: "bg-[#E8F3EB] text-[#2D5A3F]" };
                   } else if (task.is_overdue || task.status === "overdue") {
-                    statusBadge = { text: "Terlambat", cls: "bg-red-50 text-red-700 border-red-200/60" };
+                    statusBadge = { text: "Terlambat", cls: "bg-red-50 text-red-700" };
                   } else if (isDueToday) {
-                    statusBadge = { text: "Hari Ini", cls: "bg-amber-50 text-amber-700 border-amber-200/60" };
+                    statusBadge = { text: "Hari Ini", cls: "bg-amber-50 text-amber-700" };
                   } else if (taskDeadlineDate && taskDeadlineDate > todayJakarta) {
-                    statusBadge = { text: "Mendatang", cls: "bg-blue-50 text-blue-700 border-blue-200/60" };
+                    statusBadge = { text: "Mendatang", cls: "bg-blue-50 text-blue-700" };
                   }
 
                   return (
@@ -1161,7 +1161,7 @@ export default function DetailKaryawanMonitoringPage() {
                         </div>
 
                         {/* Status Badge */}
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${statusBadge.cls}`}>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${statusBadge.cls}`}>
                           {statusBadge.text}
                         </span>
                       </div>

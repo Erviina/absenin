@@ -78,8 +78,8 @@ export function RecentActivityList({ activities }: RecentActivityListProps) {
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     item.work_mode === "WFH"
-                      ? "bg-blue-50 text-blue-700 border border-blue-200/60"
-                      : "bg-[#EEF5F0] text-[#1E4738] border border-[#DCE9DF]"
+                      ? "bg-blue-50 text-blue-700"
+                      : "bg-[#EEF5F0] text-[#1E4738]"
                   }`}
                 >
                   {item.work_mode}
@@ -88,8 +88,8 @@ export function RecentActivityList({ activities }: RecentActivityListProps) {
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     item.is_late
-                      ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                      ? "bg-amber-50 text-amber-700"
+                      : "bg-[#E8F3EB] text-[#2D5A3F]"
                   }`}
                 >
                   {item.is_late ? "Terlambat" : "Disiplin"}
