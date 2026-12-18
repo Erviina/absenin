@@ -32,9 +32,9 @@ router.post("/", authenticate, async (req: Request, res: Response): Promise<any>
 
     const { join_code } = parseResult.data;
 
-    // 1. Check if company exists
+    // 1. Check if company exists and is active
     const companyRes = await db.execute(sql`
-      SELECT id, name FROM companies WHERE join_code = ${join_code} AND deleted_at IS NULL
+      SELECT id, name, COALESCE(is_active, true) as is_active FROM companies WHERE join_code = ${join_code} AND deleted_at IS NULL
     `);
 
     if (companyRes.rows.length === 0) {
@@ -42,6 +42,14 @@ router.post("/", authenticate, async (req: Request, res: Response): Promise<any>
         success: false,
         message: "Kode join tidak valid",
         errors: ["Perusahaan tidak ditemukan dengan kode tersebut"],
+      });
+    }
+
+    if (companyRes.rows[0].is_active === false) {
+      return res.status(400).json({
+        success: false,
+        message: "Perusahaan ini sedang dinonaktifkan sementara oleh Owner dan tidak menerima anggota baru.",
+        errors: ["Perusahaan sedang tidak aktif sementara"],
       });
     }
 

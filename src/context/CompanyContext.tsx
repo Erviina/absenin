@@ -22,6 +22,9 @@ export interface CompanyDetails {
   name: string;
   category_id?: string | null;
   avatar_company_url?: string | null;
+  is_active?: boolean;
+  deactivated_at?: string | null;
+  deactivated_reason?: string | null;
   category?: CompanyCategory | null;
 }
 

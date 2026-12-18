@@ -9,6 +9,9 @@ export const companies = pgTable("companies", {
   longitude: numeric("longitude"),
   avatar_company_url: text("avatar_company_url"),
   phone: varchar("phone"),
+  is_active: boolean("is_active").default(true).notNull(),
+  deactivated_at: timestamp("deactivated_at", { withTimezone: true }),
+  deactivated_reason: text("deactivated_reason"),
 });
 
 export const profiles = pgTable("profiles", {

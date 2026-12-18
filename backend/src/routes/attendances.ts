@@ -50,9 +50,10 @@ router.post("/check-in", authenticate, upload.single("photo"), async (req: AuthR
       return res.status(400).json({ success: false, message: "Invalid coordinates." });
     }
 
-    // 3. Fetch company configuration and validate work_days & work_start_time (15 menit sebelum masuk)
+    // 3. Fetch company configuration and validate is_active, work_days & work_start_time (15 menit sebelum masuk)
     const compRes = await db.execute(sql`
       SELECT id, 
+             COALESCE(is_active, true) as is_active,
              COALESCE(work_start_time, '08:00:00'::time) as work_start_time, 
              COALESCE(NULLIF(work_days, '{}'), ARRAY['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']::text[]) as work_days,
              (now() AT TIME ZONE 'Asia/Jakarta')::time as current_time_wib,
@@ -67,6 +68,12 @@ router.post("/check-in", authenticate, upload.single("photo"), async (req: AuthR
     }
 
     const compRow = compRes.rows[0];
+    if (compRow.is_active === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Perusahaan sedang dinonaktifkan sementara oleh Owner. Presensi masuk tidak dapat dilakukan saat ini.",
+      });
+    }
     const isodow = parseInt(compRow.current_isodow as string, 10);
     const dayNames = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
     const currentDayName = dayNames[isodow - 1];
@@ -175,6 +182,17 @@ router.post("/check-out", authenticate, upload.single("photo"), async (req: Auth
       return res.status(400).json({ success: false, message: "User does not belong to any active company or tenant" });
     }
     const companyId = tenant.companyId;
+
+    // 1b. Verify company is currently active
+    const compStatusRes = await db.execute(sql`
+      SELECT COALESCE(is_active, true) as is_active FROM companies WHERE id = ${companyId} AND deleted_at IS NULL LIMIT 1
+    `);
+    if (compStatusRes.rows.length > 0 && compStatusRes.rows[0].is_active === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Perusahaan sedang dinonaktifkan sementara oleh Owner. Presensi keluar tidak dapat dilakukan saat ini.",
+      });
+    }
 
     // 2. Look for active attendance today
     const activeAttendanceList = await db

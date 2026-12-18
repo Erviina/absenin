@@ -121,6 +121,9 @@ router.get("/memberships", authenticate, async (req: Request, res: Response): Pr
         c.category_id as comp_category_id,
         c.avatar_company_url as comp_avatar_url,
         c.join_code as comp_join_code,
+        COALESCE(c.is_active, true) as comp_is_active,
+        c.deactivated_at as comp_deactivated_at,
+        c.deactivated_reason as comp_deactivated_reason,
         cc.id as cat_id,
         cc.code as cat_code,
         cc.name as cat_name,
@@ -149,6 +152,9 @@ router.get("/memberships", authenticate, async (req: Request, res: Response): Pr
         category_id: row.comp_category_id,
         avatar_company_url: row.comp_avatar_url,
         join_code: row.comp_join_code,
+        is_active: row.comp_is_active !== false,
+        deactivated_at: row.comp_deactivated_at || null,
+        deactivated_reason: row.comp_deactivated_reason || null,
         category: row.cat_id ? {
           id: row.cat_id,
           code: row.cat_code,
@@ -707,6 +713,93 @@ router.patch("/me", authenticate, async (req: Request, res: Response): Promise<a
   } catch (error: any) {
     console.error("Update company error:", error);
     console.error(error.stack);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      errors: [error.message],
+    });
+  }
+});
+
+const updateCompanyStatusSchema = z.object({
+  is_active: z.boolean(),
+  reason: z.string().max(300, "Alasan maksimal 300 karakter").optional().nullable(),
+});
+
+// PATCH /api/companies/me/status - Nonaktifkan sementara atau aktifkan kembali perusahaan (KHUSUS OWNER)
+router.patch("/me/status", authenticate, async (req: Request, res: Response): Promise<any> => {
+  try {
+    const user = (req as any).user;
+
+    const tenant = await resolveTenant(req, user.id);
+    if (!tenant) {
+      return res.status(404).json({
+        success: false,
+        message: "Perusahaan tidak ditemukan atau Anda belum bergabung dengan perusahaan",
+      });
+    }
+
+    // Otorisasi ketat: HANYA Owner perusahaan
+    if (tenant.role !== "owner") {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: Hanya Owner perusahaan yang dapat menonaktifkan atau mengaktifkan kembali perusahaan.",
+      });
+    }
+
+    const parseResult = updateCompanyStatusSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validasi gagal",
+        errors: parseResult.error.issues.map((e) => e.message),
+      });
+    }
+
+    const { is_active, reason } = parseResult.data;
+    const cleanReason = !is_active && reason && reason.trim() ? reason.trim() : null;
+    const companyId = tenant.companyId;
+
+    const updateRes = is_active
+      ? await db.execute(sql`
+          UPDATE companies
+          SET is_active = true,
+              deactivated_at = NULL,
+              deactivated_reason = NULL,
+              updated_at = now(),
+              updated_by = ${user.id}
+          WHERE id = ${companyId} AND deleted_at IS NULL
+          RETURNING id, name, is_active, deactivated_at, deactivated_reason
+        `)
+      : await db.execute(sql`
+          UPDATE companies
+          SET is_active = false,
+              deactivated_at = now(),
+              deactivated_reason = ${cleanReason},
+              updated_at = now(),
+              updated_by = ${user.id}
+          WHERE id = ${companyId} AND deleted_at IS NULL
+          RETURNING id, name, is_active, deactivated_at, deactivated_reason
+        `);
+
+    if (updateRes.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Perusahaan tidak ditemukan",
+      });
+    }
+
+    const updated = updateRes.rows[0];
+
+    return res.status(200).json({
+      success: true,
+      message: is_active
+        ? "Perusahaan berhasil diaktifkan kembali"
+        : "Perusahaan berhasil dinonaktifkan sementara",
+      data: updated,
+    });
+  } catch (error: any) {
+    console.error("Update company status error:", error);
     return res.status(500).json({
       success: false,
       message: "Internal server error",

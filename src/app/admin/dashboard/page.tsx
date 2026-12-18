@@ -558,6 +558,32 @@ export default function AdminDashboardPage() {
           <ChevronRight className="w-5 h-5 text-gray-300 shrink-0" />
         </div>
 
+        {/* Banner Perusahaan Nonaktif Sementara */}
+        {activeCompany?.is_active === false && (
+          <div className="bg-amber-50 rounded-[22px] p-4 border border-amber-200 flex items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[13px] font-bold text-amber-900">Perusahaan Nonaktif Sementara</span>
+                <p className="text-[11.5px] text-amber-800 leading-snug mt-0.5">
+                  {activeCompany.deactivated_reason || "Presensi dan pendaftaran anggota baru sedang ditangguhkan."}
+                </p>
+              </div>
+            </div>
+            {activeRole === "owner" && (
+              <button
+                type="button"
+                onClick={() => router.push("/admin/perusahaan")}
+                className="px-3.5 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[11.5px] font-bold shrink-0 transition-colors cursor-pointer"
+              >
+                Aktifkan
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Global Dashboard Error Banner if critical load failed */}
         {dashboardError && !displayCompany && (
           <div className="bg-white rounded-[24px] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] border border-red-100 flex flex-col items-center justify-center text-center gap-3">

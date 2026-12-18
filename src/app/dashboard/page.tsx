@@ -548,11 +548,20 @@ export default function DashboardPage() {
   let btnHelperText: string | null = null;
   let btnColorClass = "bg-[#1E4738] hover:bg-[#153428] text-white active:scale-95 cursor-pointer";
 
+  const isCompanyInactive = activeCompany?.is_active === false;
+
   if (!activeCompanyId) {
     isBtnDisabled = false;
     btnLabel = "Pilih Perusahaan";
     btnColorClass = "bg-[#356E3B] hover:bg-[#1E4738] text-white active:scale-95 cursor-pointer";
     btnHelperText = "Pilih atau gabung perusahaan untuk melakukan presensi";
+  } else if (isCompanyInactive) {
+    isBtnDisabled = true;
+    btnLabel = "Nonaktif";
+    btnColorClass = "bg-gray-400 text-white cursor-not-allowed";
+    btnHelperText = activeCompany?.deactivated_reason
+      ? `Perusahaan dinonaktifkan sementara oleh Owner (${activeCompany.deactivated_reason}).`
+      : "Perusahaan sedang dinonaktifkan sementara oleh Owner. Presensi ditangguhkan.";
   } else if (isAttendanceLoading) {
     isBtnDisabled = true;
     btnLabel = "Memuat...";
@@ -749,6 +758,28 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 px-6 pt-0 flex flex-col gap-6">
+
+        {/* Banner Informasi Perusahaan Nonaktif Sementara */}
+        {isCompanyInactive && (
+          <div className="bg-amber-50 border border-amber-200 rounded-[20px] p-4 flex items-start gap-3">
+            <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertCircle className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="text-[13px] font-bold text-amber-900">
+                Perusahaan Sedang Nonaktif Sementara
+              </span>
+              <p className="text-[11.5px] text-amber-800 leading-relaxed">
+                Owner menonaktifkan operasional perusahaan untuk sementara. Presensi tidak dapat dilakukan hingga diaktifkan kembali.
+              </p>
+              {activeCompany?.deactivated_reason && (
+                <p className="text-[11px] font-semibold text-amber-900 mt-0.5">
+                  Catatan: {activeCompany.deactivated_reason}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         
         {/* Hero Section */}
         <div className="relative isolate w-full rounded-[24px] mb-2 bg-[#dce9df] overflow-hidden min-h-[164px]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Building2, Pencil, Clock, ChevronRight, MapPin, X, Save, Target, Calendar, UserPlus, QrCode, AlignLeft, Send, Copy, Camera, Users, Trash2, Phone, ExternalLink, Plus, Minus, Loader2, HelpCircle } from "lucide-react";
+import { ChevronLeft, Building2, Pencil, Clock, ChevronRight, MapPin, X, Save, Target, Calendar, UserPlus, QrCode, AlignLeft, Send, Copy, Camera, Users, Trash2, Phone, ExternalLink, Plus, Minus, Loader2, HelpCircle, Power, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef } from "react";
 import { TopBar } from "@/components/TopBar";
@@ -318,8 +318,14 @@ export default function KelolaPerusahaanPage() {
     work_days: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
     work_start_time: "08:00",
     work_end_time: "17:00",
-    category: null as any
+    category: null as any,
+    is_active: true,
+    deactivated_at: null as string | null,
+    deactivated_reason: null as string | null,
   });
+  const [isDeactivateModalOpen, setIsDeactivateModalOpen] = useState(false);
+  const [deactivateReason, setDeactivateReason] = useState("");
+  const [isTogglingStatus, setIsTogglingStatus] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -479,7 +485,10 @@ export default function KelolaPerusahaanPage() {
             work_days: fetchedWorkDays,
             work_start_time: fetchedStart,
             work_end_time: fetchedEnd,
-            category: data.data.category || null
+            category: data.data.category || null,
+            is_active: data.data.is_active !== false,
+            deactivated_at: data.data.deactivated_at || null,
+            deactivated_reason: data.data.deactivated_reason || null,
           });
           setInitialData({
             name: data.data.name || "",
@@ -727,6 +736,74 @@ export default function KelolaPerusahaanPage() {
     work_end_time: "17:00"
   });
 
+  const handleToggleCompanyStatus = async (nextActive: boolean, reasonText?: string) => {
+    if (isTogglingStatus || activeRole !== "owner") return;
+
+    if (nextActive) {
+      const confirmed = await showConfirm({
+        title: "Aktifkan Kembali Perusahaan?",
+        message: "Perusahaan akan kembali aktif. Karyawan dapat melakukan presensi dan anggota baru dapat bergabung kembali.",
+        confirmText: "Ya, Aktifkan",
+        cancelText: "Batal",
+        type: "primary",
+        icon: "check",
+      });
+      if (!confirmed) return;
+    }
+
+    try {
+      setIsTogglingStatus(true);
+      const token = localStorage.getItem("accessToken");
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      };
+      const activeCompanyId = localStorage.getItem("activeCompanyId");
+      if (activeCompanyId) headers["x-company-id"] = activeCompanyId;
+
+      const res = await fetch(getApiUrl("/companies/me/status"), {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({
+          is_active: nextActive,
+          reason: !nextActive && reasonText?.trim() ? reasonText.trim() : null,
+        }),
+      });
+      const data = await res.json();
+
+      if (res.status === 403) {
+        showToast(data.message || "Hanya Owner perusahaan yang berwenang mengubah status perusahaan.", "error");
+        return;
+      }
+
+      if (!res.ok || !data.success) {
+        showToast(data.message || "Gagal memperbarui status perusahaan.", "error");
+        return;
+      }
+
+      setCompanyData((prev) => ({
+        ...prev,
+        is_active: data.data?.is_active !== false,
+        deactivated_at: data.data?.deactivated_at || null,
+        deactivated_reason: data.data?.deactivated_reason || null,
+      }));
+      setIsDeactivateModalOpen(false);
+      setDeactivateReason("");
+      showToast(
+        nextActive
+          ? "Perusahaan berhasil diaktifkan kembali."
+          : "Perusahaan berhasil dinonaktifkan sementara.",
+        "success"
+      );
+      await refreshMemberships(true).catch(console.error);
+    } catch (err) {
+      console.error("Toggle company status error:", err);
+      showToast("Terjadi kesalahan jaringan saat mengubah status perusahaan.", "error");
+    } finally {
+      setIsTogglingStatus(false);
+    }
+  };
+
   // Tambah Karyawan State
   const [isTambahKaryawanOpen, setIsTambahKaryawanOpen] = useState(false);
 
@@ -951,6 +1028,31 @@ export default function KelolaPerusahaanPage() {
       <>
       {/* Main Content */}
       <div className="flex-1 px-5 py-5 flex flex-col gap-4 z-10 pb-24">
+
+        {/* Banner Peringatan Jika Perusahaan Nonaktif Sementara */}
+        {companyData.is_active === false && (
+          <div className="bg-amber-50 rounded-[20px] p-4 border border-amber-200 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertTriangle className="w-4 h-4" strokeWidth={2.2} />
+            </div>
+            <div className="flex flex-col gap-1 min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-[13.5px] font-bold text-amber-900">Perusahaan Sedang Nonaktif Sementara</h3>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">
+                  Nonaktif
+                </span>
+              </div>
+              <p className="text-[12px] text-amber-800 leading-relaxed">
+                Presensi karyawan dan pendaftaran anggota baru ditangguhkan sementara. Seluruh data tetap tersimpan aman.
+              </p>
+              {companyData.deactivated_reason && (
+                <p className="text-[11.5px] text-amber-900/90 font-medium mt-0.5">
+                  Alasan: {companyData.deactivated_reason}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         
         {/* Profile Header */}
         <div className="flex items-center gap-5 pt-1 pb-2">
@@ -1250,7 +1352,159 @@ export default function KelolaPerusahaanPage() {
           </div>
         </div>
 
+        {/* Card Status Operasional Perusahaan — KHUSUS OWNER */}
+        {activeRole === "owner" && (
+          <div className={`bg-white rounded-[20px] border shadow-sm overflow-hidden flex flex-col ${
+            companyData.is_active === false ? "border-amber-200" : "border-[#E5E7EB]"
+          }`}>
+            <div className="p-5 flex items-center justify-between border-b border-[#F3F4F6] gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 ${
+                  companyData.is_active === false
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-[#E8F3EB] text-[#2D5A3F]"
+                }`}>
+                  <Power className="w-4 h-4" strokeWidth={2.3} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <h2 className="text-[#111827] text-[15px] font-bold truncate">Status Operasional Perusahaan</h2>
+                  <span className="text-[11px] text-[#6B7280] font-medium">Khusus Owner Perusahaan</span>
+                </div>
+              </div>
+              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                companyData.is_active === false
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-[#E8F3EB] text-[#2D5A3F]"
+              }`}>
+                {companyData.is_active === false ? "Nonaktif Sementara" : "Aktif"}
+              </span>
+            </div>
+
+            <div className="p-5 flex flex-col gap-3.5">
+              {companyData.is_active === false ? (
+                <>
+                  <p className="text-[12.5px] text-[#4B5563] leading-relaxed">
+                    Perusahaan saat ini dalam status <strong>nonaktif sementara</strong>. Karyawan tidak dapat melakukan presensi masuk/keluar dan kode bergabung dinonaktifkan. Anda dapat mengaktifkannya kembali kapan saja.
+                  </p>
+                  {companyData.deactivated_reason && (
+                    <div className="bg-amber-50 rounded-[14px] px-3.5 py-2.5 text-[12px] text-amber-900">
+                      <span className="font-bold">Catatan: </span>
+                      {companyData.deactivated_reason}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isTogglingStatus}
+                    onClick={() => handleToggleCompanyStatus(true)}
+                    className="w-full py-3 px-4 rounded-full bg-[#1E4738] hover:bg-[#153428] text-white text-[13px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                  >
+                    {isTogglingStatus ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4" />
+                    )}
+                    <span>{isTogglingStatus ? "Memproses..." : "Aktifkan Kembali Perusahaan"}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-[12.5px] text-[#4B5563] leading-relaxed">
+                    Nonaktifkan perusahaan sementara jika operasional sedang berhenti. Seluruh data riwayat kehadiran, karyawan, dan laporan tetap tersimpan aman dan dapat diaktifkan kembali kapan saja.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isTogglingStatus}
+                    onClick={() => {
+                      setDeactivateReason("");
+                      setIsDeactivateModalOpen(true);
+                    }}
+                    className="w-full py-3 px-4 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 text-[13px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                  >
+                    <Power className="w-4 h-4" />
+                    <span>Nonaktifkan Perusahaan Sementara</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
       </div>
+
+      {/* Modal Konfirmasi Nonaktifkan Perusahaan Sementara (Khusus Owner) */}
+      {isDeactivateModalOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end">
+          <div
+            className="absolute inset-0 bg-black/40 transition-opacity"
+            onClick={() => !isTogglingStatus && setIsDeactivateModalOpen(false)}
+          />
+          <div className="relative bg-white w-full sm:max-w-md mx-auto rounded-t-[32px] flex flex-col animate-in slide-in-from-bottom-full duration-300">
+            <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mt-3 mb-1" />
+
+            <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                  <Power className="w-4 h-4 text-amber-700" strokeWidth={2.2} />
+                </div>
+                <h2 className="text-[#111827] text-[16px] font-bold">Nonaktifkan Sementara</h2>
+              </div>
+              <button
+                type="button"
+                disabled={isTogglingStatus}
+                onClick={() => setIsDeactivateModalOpen(false)}
+                className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 flex flex-col gap-4">
+              <div className="bg-amber-50 rounded-[16px] p-3.5 text-[12.5px] text-amber-900 leading-relaxed">
+                Selama <strong>{companyData.name || "perusahaan"}</strong> dinonaktifkan sementara:
+                <ul className="list-disc pl-4 mt-1.5 space-y-0.5 text-[12px]">
+                  <li>Karyawan tidak dapat melakukan presensi masuk atau keluar.</li>
+                  <li>Kode gabung perusahaan tidak dapat digunakan oleh anggota baru.</li>
+                  <li>Seluruh data riwayat tetap aman dan dapat diaktifkan kembali kapan saja oleh Owner.</li>
+                </ul>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[12.5px] font-bold text-[#374151]">
+                  Alasan Penonaktifan <span className="text-[#9CA3AF] font-normal">(opsional)</span>
+                </label>
+                <textarea
+                  rows={3}
+                  maxLength={300}
+                  value={deactivateReason}
+                  onChange={(e) => setDeactivateReason(e.target.value)}
+                  placeholder="Contoh: Libur operasional akhir tahun atau jeda sementara..."
+                  className="w-full border border-[#E5E7EB] rounded-[14px] px-3.5 py-2.5 text-[13px] text-[#111827] focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all resize-none"
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={isTogglingStatus}
+                  onClick={() => setIsDeactivateModalOpen(false)}
+                  className="flex-1 py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[13px] font-bold transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={isTogglingStatus}
+                  onClick={() => handleToggleCompanyStatus(false, deactivateReason)}
+                  className="flex-1 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {isTogglingStatus && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{isTogglingStatus ? "Menyimpan..." : "Ya, Nonaktifkan"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Ubah Informasi Perusahaan */}
       {isEditInfoOpen && (
